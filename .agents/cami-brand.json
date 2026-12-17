@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "skillPath": ".agents/plugins/cami-brand-identity",
+  "appliedCommit": "375a6ed554970f65a5a2ca5f3b2f36a679d49bce",
+  "appliedAt": "2026-12-17T13:11:40Z",
+  "stack": "react",
+  "decisions": {
+    "avatarCardFormat": "none",
+    "tierVisualScope": "avatar-only"
+  },
+  "mappedFiles": {}
+}

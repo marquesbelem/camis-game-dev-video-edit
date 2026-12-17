@@ -1,0 +1,142 @@
+{
+  "schemaVersion": 1,
+  "channel": {
+    "name": "Camis GameDev",
+    "portfolioUrl": "http://cmbelem.vercel.app/",
+    "footerSignature": "Desenvolvido por Camis GameDev (http://cmbelem.vercel.app/)",
+    "defaultTheme": "light",
+    "language": "pt",
+    "guardrails": {
+      "noSyntheticFaces": true,
+      "royaltyFreeOnly": true,
+      "ignoreGamificationInVideoEdits": true
+    }
+  },
+  "fixedAssets": {
+    "introShortsLight": {
+      "path": "intro/intro_shorts_claro_1080x1920.mp4",
+      "durationSec": 2.4,
+      "frames30": 72,
+      "width": 1080,
+      "height": 1920,
+      "muteEmbeddedAudio": true
+    },
+    "introShortsDark": {
+      "path": "intro/intro_shorts_escuro_1080x1920.mp4",
+      "durationSec": 2.4,
+      "frames30": 72,
+      "width": 1080,
+      "height": 1920,
+      "muteEmbeddedAudio": true
+    },
+    "introYoutubeLight": {
+      "path": "intro/intro_youtube_claro_1920x1080.mp4",
+      "durationSec": 5.0,
+      "frames30": 150,
+      "width": 1920,
+      "height": 1080
+    },
+    "introYoutubeDark": {
+      "path": "intro/intro_youtube_escuro_1920x1080.mp4",
+      "durationSec": 5.0,
+      "frames30": 150,
+      "width": 1920,
+      "height": 1080
+    },
+    "trilhaShorts": {
+      "path": "intro/trilha_shorts.wav",
+      "durationSec": 2.4,
+      "volume": 0.6
+    },
+    "trilhaYoutube": {
+      "path": "intro/trilha_youtube.wav",
+      "durationSec": 5.0,
+      "volume": 0.55
+    },
+    "lofiBgm": {
+      "path": "audio/lofi_bgm.wav",
+      "underVoiceVolume": 0.08,
+      "showcaseVolume": 0.3,
+      "longTutorialVolume": 0.07
+    }
+  },
+  "palettes": {
+    "neon-blue": {
+      "label": "Dark Blue / Neon Blue (Unity, Engenharia, Web, IA)",
+      "keywords": ["unity", "c#", "engenharia", "ia", "ai", "next", "react", "typescript", "web", "dashboard", "api"],
+      "primary": "#2563EB",
+      "accent": "#F59E0B"
+    },
+    "crimson-rose": {
+      "label": "Roblox Crimson (Roblox Studio, Luau)",
+      "keywords": ["roblox", "luau", "studio"],
+      "primary": "#E11D48",
+      "accent": "#F59E0B"
+    },
+    "solar-orange": {
+      "label": "Scratch Orange (Iniciantes, Lógica, EdTech)",
+      "keywords": ["scratch", "iniciante", "criança", "kids", "alfabetiza", "lógica básica"],
+      "primary": "#EA580C",
+      "accent": "#F59E0B"
+    }
+  },
+  "audioPreset": {
+    "targetLufs": -16.0,
+    "truePeak": -1.5,
+    "lra": 11.0
+  },
+  "captionsPreset": {
+    "model": "medium",
+    "combineTokensWithinMs": 1300,
+    "hookDurationSec": 3.5,
+    "maxDemoShortSec": 57.6,
+    "maxPlaybackRate": 1.75
+  },
+  "vocabularyGlossary": [
+    "Camis GameDev",
+    "cmbelem.vercel.app",
+    "Remotion",
+    "Next.js",
+    "React",
+    "TypeScript",
+    "Node.js",
+    "Unity",
+    "C#",
+    "Roblox Studio",
+    "Luau",
+    "Godot",
+    "GDScript",
+    "Scratch",
+    "DeepFilterNet",
+    "Faster-Whisper",
+    "SKILL.md",
+    "Tailwind",
+    "GameDev"
+  ],
+  "whisperReplacements": {
+    "camis game dev": "Camis GameDev",
+    "cames game dev": "Camis GameDev",
+    "camis gamedev": "Camis GameDev",
+    "next js": "Next.js",
+    "node js": "Node.js",
+    "type script": "TypeScript",
+    "game dev": "GameDev",
+    "deep filter net": "DeepFilterNet",
+    "faster whisper": "Faster-Whisper"
+  },
+  "seoDefaults": {
+    "baseTags": [
+      "camis gamedev",
+      "gamedev brasil",
+      "programacao",
+      "desenvolvimento de jogos",
+      "projetos pessoais",
+      "dev indie"
+    ],
+    "hashtagsByPalette": {
+      "neon-blue": ["#GameDev", "#Programacao", "#DevBrasil", "#Tecnologia", "#CamisGameDev"],
+      "crimson-rose": ["#RobloxStudio", "#Luau", "#GameDev", "#RobloxDev", "#CamisGameDev"],
+      "solar-orange": ["#Scratch", "#LogicaDeProgramacao", "#GameDev", "#Iniciantes", "#CamisGameDev"]
+    }
+  }
+}

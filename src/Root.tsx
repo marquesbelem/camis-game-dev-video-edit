@@ -4,6 +4,13 @@ import { MainVideo, TELA_FRAMES } from './MainVideo';
 import { Thumbnail } from './Thumbnail';
 import { ShortVideo } from './ShortVideo';
 import { OverlayBase, OverlayPrompt, OverlayChamadaTop, OverlayChamadaCard } from './OverlayStill';
+import { ChamadaShort, calculateChamadaShortMetadata } from './demo-short/ChamadaShort';
+import { DemoShort, calculateDemoShortMetadata } from './demo-short/DemoShort';
+import {
+  ChamadaDemoShort,
+  calculateChamadaDemoShortMetadata,
+} from './demo-short/ChamadaDemoShort';
+import { DEFAULT_DEMO_SHORT_PROPS } from './demo-short/defaultProps';
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -36,6 +43,50 @@ export const RemotionRoot: React.FC = () => {
         fps={30}
         width={1080}
         height={1920}
+      />
+
+      {/* Demo Shorts: 3 Variações para Divulgação de Projetos (1080x1920) */}
+      <Composition
+        id="ChamadaShort"
+        component={ChamadaShort as unknown as React.FC<Record<string, unknown>>}
+        durationInFrames={600}
+        fps={30}
+        width={1080}
+        height={1920}
+        defaultProps={DEFAULT_DEMO_SHORT_PROPS as unknown as Record<string, unknown>}
+        calculateMetadata={
+          calculateChamadaShortMetadata as unknown as Parameters<
+            typeof Composition
+          >[0]['calculateMetadata']
+        }
+      />
+      <Composition
+        id="DemoShort"
+        component={DemoShort as unknown as React.FC<Record<string, unknown>>}
+        durationInFrames={600}
+        fps={30}
+        width={1080}
+        height={1920}
+        defaultProps={DEFAULT_DEMO_SHORT_PROPS as unknown as Record<string, unknown>}
+        calculateMetadata={
+          calculateDemoShortMetadata as unknown as Parameters<
+            typeof Composition
+          >[0]['calculateMetadata']
+        }
+      />
+      <Composition
+        id="ChamadaDemoShort"
+        component={ChamadaDemoShort as unknown as React.FC<Record<string, unknown>>}
+        durationInFrames={600}
+        fps={30}
+        width={1080}
+        height={1920}
+        defaultProps={DEFAULT_DEMO_SHORT_PROPS as unknown as Record<string, unknown>}
+        calculateMetadata={
+          calculateChamadaDemoShortMetadata as unknown as Parameters<
+            typeof Composition
+          >[0]['calculateMetadata']
+        }
       />
 
       {/* Overlays transparentes do Remotion para aceleração NVENC */}

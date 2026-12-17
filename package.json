@@ -4,7 +4,12 @@
   "description": "Repositório automatizado para composição, edição programática e pós-produção dos vídeos do canal **Camis GameDev** no YouTube, utilizando [Remotion](https://www.remotion.dev/).",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "typecheck": "tsc --noEmit",
+    "studio": "remotion studio src/index.ts",
+    "demo-short:render": "node .agents/skills/edit-demo-short/scripts/render_demo_shorts.js",
+    "edit:inspect": "node scripts/cami_edit_cli.js inspect",
+    "edit:warmup": "node scripts/cami_edit_cli.js warmup"
   },
   "repository": {
     "type": "git",
@@ -19,6 +24,7 @@
   },
   "homepage": "https://github.com/marquesbelem/cami-video-edit#readme",
   "dependencies": {
+    "@remotion/captions": "4.0.541",
     "@remotion/cli": "^4.0.541",
     "@remotion/media-utils": "^4.0.541",
     "react": "^19.3.1",

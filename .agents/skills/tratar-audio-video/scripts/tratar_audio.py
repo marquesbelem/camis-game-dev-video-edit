@@ -14,11 +14,53 @@ Trata e melhora o áudio de arquivos de vídeo 100% localmente usando FFmpeg e D
 
 import sys
 import os
+import json
 import shutil
 import subprocess
 import argparse
 from pathlib import Path
 import tempfile
+
+REPO_ROOT = Path(__file__).resolve().parents[4]
+AUDIO_CACHE_PATH = REPO_ROOT / ".cache" / "cami-edit" / "audio-cache.json"
+
+
+def load_audio_cache() -> dict:
+    if AUDIO_CACHE_PATH.exists():
+        try:
+            return json.loads(AUDIO_CACHE_PATH.read_text(encoding="utf-8"))
+        except Exception:
+            return {}
+    return {}
+
+
+def save_audio_cache(cache: dict) -> None:
+    AUDIO_CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    AUDIO_CACHE_PATH.write_text(json.dumps(cache, indent=2, ensure_ascii=False), encoding="utf-8")
+
+
+def get_expected_output(video_path: Path, output_dir: Path = None) -> Path:
+    if output_dir:
+        return Path(output_dir) / f"{video_path.stem}_tratado.mp4"
+    return video_path.with_name(f"{video_path.stem}_tratado.mp4")
+
+
+def is_audio_cached(video_path: Path, output_video: Path, target_lufs: float, cache: dict) -> bool:
+    if not video_path.exists() or not output_video.exists():
+        return False
+    if output_video.stat().st_size <= 0:
+        return False
+    key = str(video_path.resolve())
+    entry = cache.get(key)
+    if not entry:
+        return False
+    st = video_path.stat()
+    return (
+        entry.get("size") == st.st_size
+        and entry.get("mtime_ns") == st.st_mtime_ns
+        and entry.get("target_lufs") == target_lufs
+        and entry.get("output") == str(output_video.resolve())
+    )
 
 
 def check_and_reexec_compatible_python():
@@ -213,8 +255,6 @@ def process_video(
 
 
 def main():
-    check_and_reexec_compatible_python()
-
     parser = argparse.ArgumentParser(
         description="Trata e limpa áudio de vídeos localmente com FFmpeg e DeepFilterNet."
     )
@@ -243,12 +283,23 @@ def main():
         action="store_true",
         help="Mantém cópia dos arquivos WAV intermediários para auditoria."
     )
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="Ignora o cache e reprocessa o áudio mesmo que já tenha sido tratado."
+    )
+    parser.add_argument(
+        "--quiet",
+        action="store_true",
+        help="Suprime logs detalhados de progresso."
+    )
+    parser.add_argument(
+        "--json",
+        action="store_true",
+        help="Imprime resultado compacto em JSON na saída padrão."
+    )
 
     args = parser.parse_args()
-
-    # 1. Verifica e assegura FFmpeg e DeepFilterNet
-    ffmpeg_exe = ensure_ffmpeg()
-    ensure_deepfilternet()
 
     video_files = []
     if args.videos:
@@ -256,7 +307,7 @@ def main():
             p = Path(v)
             if p.is_file():
                 video_files.append(p)
-            else:
+            elif not args.json and not args.quiet:
                 print(f"[tratar-audio] Aviso: Arquivo não encontrado: {v}")
 
     if args.directory:
@@ -267,29 +318,84 @@ def main():
                     if not f.stem.endswith("_tratado"):
                         video_files.append(f)
         else:
-            print(f"[tratar-audio] Erro: Diretório não encontrado: {args.directory}")
+            msg = f"Diretório não encontrado: {args.directory}"
+            if args.json:
+                print(json.dumps({"status": "error", "error": msg}, ensure_ascii=False))
+            else:
+                print(f"[tratar-audio] Erro: {msg}")
             sys.exit(1)
 
     if not video_files:
-        print("[tratar-audio] Nenhum vídeo fornecido para tratamento.")
-        parser.print_help()
+        if args.json:
+            print(json.dumps({"status": "error", "error": "Nenhum vídeo fornecido para tratamento."}, ensure_ascii=False))
+        else:
+            print("[tratar-audio] Nenhum vídeo fornecido para tratamento.")
+            parser.print_help()
         sys.exit(1)
 
-    success_count = 0
+    cache = load_audio_cache()
+    out_dir_path = Path(args.output_dir) if args.output_dir else None
+
+    # Fast cache check ANTES de carregar PyTorch/DeepFilterNet ou re-executar Python 3.9
+    pending_videos = []
+    results = []
     for video in video_files:
+        expected_out = get_expected_output(video, out_dir_path)
+        if not args.force and is_audio_cached(video, expected_out, args.target_lufs, cache):
+            results.append({
+                "input": str(video),
+                "output": str(expected_out),
+                "cached": True
+            })
+        else:
+            pending_videos.append(video)
+
+    if not pending_videos:
+        if args.json:
+            print(json.dumps({"status": "ok", "results": results}, ensure_ascii=False))
+        elif not args.quiet:
+            print(f"[tratar-audio] Cache hit em todos os {len(results)} vídeo(s). Nada a reprocessar.")
+        return
+
+    # Só carrega Python 3.9 / FFmpeg / DeepFilterNet se houver vídeo fora do cache
+    check_and_reexec_compatible_python()
+    ffmpeg_exe = ensure_ffmpeg()
+    ensure_deepfilternet()
+
+    success_count = len(results)
+    for video in pending_videos:
         try:
-            process_video(
+            out_video = process_video(
                 video_path=video,
                 ffmpeg_exe=ffmpeg_exe,
                 target_lufs=args.target_lufs,
-                output_dir=Path(args.output_dir) if args.output_dir else None,
+                output_dir=out_dir_path,
                 keep_temp=args.keep_temp
             )
+            st = video.stat()
+            cache[str(video.resolve())] = {
+                "size": st.st_size,
+                "mtime_ns": st.st_mtime_ns,
+                "target_lufs": args.target_lufs,
+                "output": str(out_video.resolve())
+            }
+            save_audio_cache(cache)
+            results.append({
+                "input": str(video),
+                "output": str(out_video),
+                "cached": False
+            })
             success_count += 1
         except Exception as e:
-            print(f"[tratar-audio] Erro ao processar {video.name}: {e}")
+            if args.json:
+                results.append({"input": str(video), "error": str(e), "cached": False})
+            else:
+                print(f"[tratar-audio] Erro ao processar {video.name}: {e}")
 
-    print(f"\n[tratar-audio] Finalizado: {success_count}/{len(video_files)} vídeo(s) tratado(s).")
+    if args.json:
+        print(json.dumps({"status": "ok", "results": results}, ensure_ascii=False))
+    elif not args.quiet:
+        print(f"\n[tratar-audio] Finalizado: {success_count}/{len(video_files)} vídeo(s) tratado(s).")
 
 
 if __name__ == "__main__":

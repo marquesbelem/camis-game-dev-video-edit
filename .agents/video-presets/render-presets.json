@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "draft_short": {
+    "scale": 0.5,
+    "crf": 26,
+    "x264Preset": "veryfast",
+    "jpegQuality": 70,
+    "logLevel": "error"
+  },
+  "production_short": {
+    "scale": 1,
+    "crf": 18,
+    "x264Preset": "fast",
+    "jpegQuality": 85,
+    "logLevel": "error"
+  },
+  "production_long_nvenc": {
+    "videoEncoder": "h264_nvenc",
+    "preset": "p4",
+    "cq": 20,
+    "pixFmt": "yuv420p",
+    "audioCodec": "aac",
+    "audioBitrate": "192k",
+    "cachedOverlays": ["OverlayBase", "OverlayChamadaTop"]
+  }
+}

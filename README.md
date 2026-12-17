@@ -9,17 +9,25 @@ Repositório automatizado para composição, edição programática e pós-produ
 ```text
 cami-video-edit/
 ├── gravações/                  # Arquivos brutos de gravação (Entrada)
-│   └── video_01/
-│       ├── tela.*             # Gravação de captura de tela cheia
-│       ├── camera.*           # Gravação da câmera/webcam
-│       └── camera_chamada.*   # Gravação de introdução / chamada inicial
+│   ├── video_01/
+│   │   ├── tela.*             # Gravação de captura de tela cheia
+│   │   ├── camera.*           # Gravação da câmera/webcam
+│   │   └── camera_chamada.*   # Gravação de introdução / chamada inicial
+│   └── projeto_01/            # Pasta padrão para o comando `edit demo_short`
+│       ├── chamada.*          # Gravação da criadora falando sobre o projeto
+│       └── demo.*             # Gravação do projeto sendo executado
 │
 ├── edição/                     # Entregáveis finais gerados (Saída)
-│   └── video_01/
-│       ├── video_editado.mp4  # Vídeo principal finalizado
-│       ├── thumb.png          # Thumbnail personalizada do vídeo
-│       ├── short_01.mp4       # 1 Short vertical otimizado
-│       └── copy_youtube.md    # Títulos, descrições e SEO (Vídeo + Short)
+│   ├── video_01/
+│   │   ├── video_editado.mp4  # Vídeo principal finalizado
+│   │   ├── thumb.png          # Thumbnail personalizada do vídeo
+│   │   ├── short_01.mp4       # 1 Short vertical otimizado
+│   │   └── copy_youtube.md    # Títulos, descrições e SEO (Vídeo + Short)
+│   └── projeto_01/            # Saída gerada pelo comando `edit demo_short`
+│       ├── chamada_editada.mp4      # Short da chamada com título em destaque e legendas
+│       ├── demo_editada.mp4         # Short showcase da demo com Lofi
+│       ├── chamada_demo_editada.mp4 # Short harmônico unindo chamada + demo
+│       └── copy_youtube.md          # 3 pacotes individuais de SEO (um por Short)
 │
 ├── exemplos/                   # Referências oficiais de edição e design
 │   ├── thumb1.jpg, thumb2.jpg # Referências estéticas para thumbnails
@@ -56,6 +64,42 @@ Ao receber a instrução **`edit`**, o agente assistente obrigatoriamente solici
 2. **Tema e assunto principal do vídeo:** Contexto sobre o que foi desenvolvido ou ensinado no vídeo.
 3. **Corte da chamada & Inserção da intro:** **A partir de qual minuto/segundo deve ser feito o corte da chamada inicial para adicionar a vinheta de intro e depois continuar com o vídeo principal?**
 4. **Cortes e minutagens adicionais:** Intervalos ou marcas de tempo (timecodes) para remoções, cortes de erros ou destaques no restante da gravação.
+
+---
+
+## 🚀 Fluxo de Trabalho: Shorts de Divulgação de Projetos (`edit demo_short`)
+
+Para gerar **3 Shorts verticais** (`1080x1920`, `30fps`) divulgando projetos pessoais com a identidade visual **Camis GameDev**, envie o comando:
+
+> **`edit demo_short`**
+
+Ao receber **`edit demo_short`**, o agente listará as pastas de `gravações/` contendo `chamada.*` e `demo.*` e solicitará:
+1. **Pasta da gravação** em `gravações/<pasta>`
+2. **Título** do projeto/vídeo
+3. **Breve descrição** do projeto
+*(Opcionais: link do projeto, cortes de tempo, manter áudio da demo ou Tema Escuro — o padrão oficial é **Light Mode**).*
+
+### Entregáveis gerados em `edição/<pasta>/`
+1. **`chamada_editada.mp4`**: Edição padrão com **Título em destaque**, **legendas dinâmicas** com highlight por palavra (Faster-Whisper local + `@remotion/captions`), trilha Lofi suave e vinheta `intro/intro_shorts_*.mp4` no final.
+2. **`demo_editada.mp4`**: Showcase Card adaptativo (16:9 ou 9:16 sem cortar a interface) com **Título + Breve Descrição**, **trilha Lofi protagonista** (`intro/trilha_shorts` na vinheta final) e ajuste automático de duração (máx. 60s).
+3. **`chamada_demo_editada.mp4`**: Junção harmônica iniciando com gancho da `chamada` (~3.5s) que transiciona suavemente para **Split-Screen** (`demo` no topo com auto-fit speed-up/loop + `chamada` na base + título central + legendas dinâmicas) e vinheta final.
+4. **`copy_youtube.md`**: 3 pacotes individualizados de SEO (um para cada Short) com títulos, descrições, tags e hashtags exclusivas.
+
+---
+
+## ⚡ Otimização de Tokens, Progressive Disclosure & Cache (`.agents/video-presets/` + `.cache/cami-edit/`)
+
+Para acelerar as edições e minimizar o consumo de tokens em ferramentas:
+- **Presets pré-compilados (`.agents/video-presets/`):** `channel-preset.json`, `render-presets.json` e `seo-templates.md` concentram cores, metadados das vinhetas `intro/`, glossário técnico do Whisper e templates de SEO sem precisar reler documentos longos.
+- **Skills com Progressive Disclosure:** `.agents/skills/edit-demo-short/`, `.agents/skills/edit-video/` e `.agents/skills/tratar-audio-video/` carregam apenas instruções essenciais, deixando customizações e detalhes em `references/` sob demanda.
+- **Cache multi-camada (`.cache/cami-edit/`):**
+  - `probes.json`: metadados FFmpeg cacheados por fingerprint.
+  - `public-static/`: assets leves (~15 MB), servindo vídeos pesados via HTTP Range efêmero sem cópia para `public/`.
+  - `remotion-bundle/` e `overlays/`: bundle Webpack e PNGs de overlay cacheados por hash de `src/`.
+  - `audio-cache.json` e `transcriptions/`: cache rápido de DeepFilterNet e Faster-Whisper verificado antes de carregar modelos de IA.
+- **Comandos rápidos:**
+  - `npm.cmd run edit:inspect` — lista gravações pendentes/editadas e status dos caches em JSON compacto.
+  - `npm.cmd run edit:warmup` — pré-aquece `public-static/`, `probes.json`, `remotion-bundle/` e `overlays/`.
 
 ---
 
